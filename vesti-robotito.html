@@ -40,7 +40,15 @@ h1{margin:0;font-size:clamp(22px,4vw,32px);font-weight:800;color:#fff;text-shado
 .chico{background:var(--panel);border-radius:999px;padding:6px 16px;font-size:18px;font-weight:700;box-shadow:0 3px 0 var(--sombra)}
 main{max-width:1040px;margin:0 auto;display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
 .lado{display:flex;flex-direction:column;gap:10px;width:min(440px,100%)}
-@media (min-width:760px){.lado{position:sticky;top:10px}}   /* el robotito queda a la vista mientras se baja por el ropero */
+/* En la compu todo entra en la pantalla: el robotito se achica para verse entero (de la cabeza a los pies)
+   y el ropero se desplaza por dentro, así nunca hay que bajar la página mientras se arrastra la ropa */
+@media (min-width:760px){
+  main{flex-wrap:nowrap;align-items:stretch}
+  .lado{height:calc(100dvh - 92px);max-height:800px;min-height:420px}
+  #escenario{flex:none;max-width:100%;align-self:center}
+  .ropero{max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain}
+  body{padding-bottom:12px}
+}
 /* globito del robotito y tarjeta de misión */
 .globo{background:#fff;border-radius:18px;padding:10px 14px;font-size:clamp(18px,2.4vw,21px);font-weight:700;line-height:1.25;box-shadow:0 4px 0 var(--sombra);position:relative;min-height:52px;display:flex;gap:10px;align-items:center}
 .globo::after{content:"";position:absolute;left:46px;bottom:-14px;border:9px solid transparent;border-top:12px solid #fff}
@@ -531,7 +539,7 @@ function cambiarModo(m){
   modo = m;
   document.getElementById('modoLibre').classList.toggle('on', m === 'libre');
   document.getElementById('modoMisiones').classList.toggle('on', m === 'misiones');
-  document.getElementById('mision').hidden = m !== 'misiones';
+  document.getElementById('mision').hidden = m !== 'misiones'; encajar();
   document.getElementById('sorpresa').hidden = m === 'misiones';
   document.querySelectorAll('.lugar').forEach(b=> b.disabled = m === 'misiones');
   if (m === 'misiones'){ const prox = MISIONES.findIndex((_,i)=> !hechas.includes(i)); cargarMision(prox < 0 ? 0 : prox); }
@@ -540,7 +548,17 @@ function cambiarModo(m){
 document.getElementById('modoLibre').onclick = ()=> cambiarModo('libre');
 document.getElementById('modoMisiones').onclick = ()=> cambiarModo('misiones');
 
-ponerEscena('plaza'); pintar(COLORES[0]); dibujarPuestos();
+// en la compu, el robotito se achica lo justo para entrar entero en la pantalla (sin deformarse)
+function encajar(){
+  if (innerWidth < 760){ esc.style.width = ''; return; }
+  const lado = esc.parentElement, gap = 10;
+  const otros = [...lado.children].filter(c=> c !== esc && !c.hidden).reduce((a,c)=> a + c.offsetHeight + gap, 0);
+  const alto = lado.clientHeight - otros;
+  esc.style.width = Math.max(240, Math.min(lado.clientWidth, alto * 3 / 4)) + 'px';
+}
+addEventListener('resize', encajar);
+try { new ResizeObserver(encajar).observe(document.getElementById('globo')); new ResizeObserver(encajar).observe(document.getElementById('mision')); } catch(e){}
+ponerEscena('plaza'); pintar(COLORES[0]); dibujarPuestos(); encajar();
 // para las pruebas automáticas
 window.__vesti = {puesto, poner, soltarEn, cargarMision, revisar, MISIONES, ITEMS, pintar, estado:()=>({modo, mIdx, escena, color, hechas:[...hechas]})};
 
