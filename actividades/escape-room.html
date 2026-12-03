@@ -426,7 +426,7 @@ function salaBiblioteca(c){
 
 /* ---------- Sala 4: lamparitas binarias ---------- */
 function salaBinario(c){
-  const n = G() === '4' ? 4 : 5, valores = Array.from({length:n}, (_,i)=> 2 ** (n-1-i)), max = 2**n - 1;
+  const n = G() === '6' ? 5 : 4, valores = Array.from({length:n}, (_,i)=> 2 ** (n-1-i)), max = 2**n - 1;
   if (P.bin && P.bin.some(v=> v > max)) P.bin = null; // partidas viejas de 6° tenían números hasta 63
   if (!P.bin) { P.bin = []; while (P.bin.length < 3){ const v = azar(Math.ceil(max/4), max); if (!P.bin.includes(v)) P.bin.push(v); } guardar(); }
   const metas = P.bin; let paso = 0; const on = Array(n).fill(false);
@@ -453,7 +453,7 @@ function salaBinario(c){
 /* ---------- Sala 5: laberinto con bloques ---------- */
 const LABS = {
   '4':{limite:14, rep:false, mapa:['R...#.','###.#.','......','.####.','...K#.','#####.']},
-  '5':{limite:10, rep:true,  mapa:['R...#.','###.#.','......','.####.','...K#.','#####.']},
+  '5':{limite:14, rep:false, mapa:['R...#.','###.#.','......','.####.','...K#.','#####.']},
   '6':{limite:10, rep:true,  mapa:['R....#','####.#','#....#','#.####','#....K','######']}
 };
 const DIRS = {'→':[1,0],'←':[-1,0],'↑':[0,-1],'↓':[0,1]};
@@ -497,7 +497,7 @@ function salaMaquinas(c){
 /* ---------- Sala 6: secuencias ---------- */
 const SECUENCIAS = {
   '4':[[[2,4,6,8],10,[9,10,12,11]],[['🔴','🔵','🔴','🔵','🔴'],'🔵',['🔴','🔵','🟢','🟡']],[[1,3,5,7],9,[8,9,10,11]],[[5,10,15,20],25,[21,25,30,24]]],
-  '5':[[[3,6,12,24],48,[30,36,48,42]],[['A','C','E','G'],'I',['H','I','J','K']],[[1,1,2,3,5],8,[6,7,8,10]],[[50,45,40,35],30,[25,30,32,34]]],
+  '5':[[[10,20,30,40],50,[45,50,60,41]],[['A','C','E','G'],'I',['H','I','J','K']],[[3,6,9,12],15,[13,14,15,18]],[[50,45,40,35],30,[25,30,32,34]]],
   '6':[[[1,4,9,16,25],36,[30,34,36,49]],[['Z','X','V','T'],'R',['Q','R','S','U']],[[2,3,5,7,11],13,[12,13,14,15]],[[1,2,4,8,16],32,[24,30,32,64]],[[1,2,6,24],120,[48,96,100,120]]]
 };
 function salaLogica(c){
@@ -524,7 +524,7 @@ const FRASES = [
   ['Usar la misma contraseña para todo', false], ['Descargar juegos de páginas desconocidas', false], ['Activar la verificación en dos pasos', true],
   ['Aceptar solicitudes de amistad de gente que no conozco', false]];
 function salaSeguridad(c){
-  const n = G() === '4' ? 6 : G() === '5' ? 8 : 10;
+  const n = G() === '6' ? 10 : 6;
   const lista = mezclar(FRASES.slice(0, n).map(f=> f.slice())); let i = 0, fase = 'frases';
   const claves = mezclar([['1234',false],['pelota',false],['Lucas2015',false],['Mi-Perro-Toby-Come-7-Huesos!',true]]);
   c.innerHTML = '<p class="progreso-sala" id="ps"></p><div class="frase" id="fr"></div><div class="opciones" id="op"></div>';
