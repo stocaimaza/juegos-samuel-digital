@@ -426,15 +426,15 @@ function salaBiblioteca(c){
 
 /* ---------- Sala 4: lamparitas binarias ---------- */
 function salaBinario(c){
-  const n = G() === '4' ? 4 : G() === '5' ? 5 : 6, valores = Array.from({length:n}, (_,i)=> 2 ** (n-1-i)), max = 2**n - 1;
+  const n = G() === '4' ? 4 : 5, valores = Array.from({length:n}, (_,i)=> 2 ** (n-1-i)), max = 2**n - 1;
+  if (P.bin && P.bin.some(v=> v > max)) P.bin = null; // partidas viejas de 6° tenían números hasta 63
   if (!P.bin) { P.bin = []; while (P.bin.length < 3){ const v = azar(Math.ceil(max/4), max); if (!P.bin.includes(v)) P.bin.push(v); } guardar(); }
   const metas = P.bin; let paso = 0; const on = Array(n).fill(false);
   c.innerHTML = `<div class="candado"><div class="objetivo" id="obj"></div><div class="bombitas" id="bomb"></div><div class="llaves" id="ll"></div>
     <div class="objetivo" style="font-size:18px">Suma: <span id="suma">0</span> · Binario: <span id="binr"></span></div>
     <button class="btn btn-sol" id="abrir" type="button">Mandar electricidad ⚡</button></div>`;
-  const texto = m => G() === '6' && paso === 2 ? `el doble de ${m/2}` : m;
   const pintar = ()=>{
-    $('obj').innerHTML = `Encendé el número <big>${(G() === '6' && paso === 2 && metas[2] % 2 === 0) ? 'el doble de ' + metas[2]/2 : metas[paso]}</big>`;
+    $('obj').innerHTML = `Encendé el número <big>${metas[paso]}</big>`;
     $('bomb').innerHTML = metas.map((_,i)=> `<span class="emo">${i < paso ? '💡' : '⚫'}</span>`).join('');
     $('suma').textContent = valores.reduce((a,v,i)=> a + (on[i] ? v : 0), 0); $('binr').textContent = on.map(x=> x ? 1 : 0).join('');
   };
