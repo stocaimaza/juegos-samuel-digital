@@ -288,7 +288,7 @@ const SALAS = [
   {em:'🎨', tit:'El pasillo de los píxeles', sub:'Pintá el dibujo secreto',
    hist:'En la pared hay una pantalla apagada de 5 × 5 píxeles. Las instrucciones dicen cómo pintar cada fila. El dibujo que aparezca es tu pieza.',
    pistas:['Andá fila por fila. Cuando termines una, revisala antes de seguir.',
-           'En binario, 1 = pintado y 0 = vacío. Los números de 6° hay que pasarlos a binario: 16 8 4 2 1.'],
+           'En binario, 1 = pintado y 0 = vacío. Cada fila tiene 5 cifras, una por cuadradito.'],
    armar:salaPixeles},
   {em:'📚', tit:'La biblioteca', sub:'Descifrá el libro en clave',
    hist:'Un libro tiene el título escrito en clave. La palabra que esconde es la contraseña de la puerta.',
@@ -367,16 +367,14 @@ const FUENTE = { // números de 5×5 (1 = pintado)
   4:['10010','10010','11111','00010','00010'], 5:['11111','10000','11110','00001','11110'], 6:['01110','10000','11110','10001','01110'],
   7:['11111','00010','00100','01000','01000'], 8:['01110','10001','01110','10001','01110'], 9:['01110','10001','01111','00001','01110']};
 function instruccion(f){
-  if (G() === '5') return f;
-  if (G() === '6') return String(parseInt(f, 2));
+  if (G() !== '4') return f;
   // 4°: contar cuadraditos: ⬜ vacío y ⬛ pintado
   return f.replace(/(0+|1+)/g, m=> (m[0] === '1' ? '⬛' : '⬜') + m.length + ' ').trim();
 }
 function salaPixeles(c){
   const d = P.digitos[1], pat = FUENTE[d], on = Array(25).fill(false);
   const ayuda = G() === '4' ? 'Cada fila dice cuántos cuadraditos van vacíos ⬜ y cuántos pintados ⬛, de izquierda a derecha.'
-              : G() === '5' ? 'Cada fila está en binario: 1 = pintado, 0 = vacío.'
-              : 'Cada fila es un número: pasalo a binario de 5 cifras (16 8 4 2 1). 1 = pintado, 0 = vacío.';
+              : 'Cada fila está en binario: 1 = pintado, 0 = vacío.';
   c.innerHTML = `<p class="frase" style="font-size:18px">${ayuda}</p><div class="pix-zona"><div class="filas" id="fl"></div><div class="pix" id="px"></div></div>
     <div class="acciones" style="justify-content:center"><button class="btn btn-sol" id="comp" type="button">Comprobar dibujo</button><button class="btn" id="borr" type="button">Borrar todo</button></div>`;
   pat.forEach(f=> $('fl').insertAdjacentHTML('beforeend', `<div>${instruccion(f)}</div>`));
@@ -404,7 +402,7 @@ function salaBiblioteca(c){
   const ayuda = g === '4' ? 'Cada dibujo es una letra. Buscá el dibujo en la tabla y mirá qué letra tiene abajo.'
               : g === '5' ? '🔑 Clave 3. Buscá cada letra del libro en la fila de ARRIBA y leé la letra de ABAJO.'
               : '🧩 La clave es la cantidad de dedos de una mano. Corré la fila de abajo con ◀ ▶ hasta esa clave. Después buscá cada letra del libro ARRIBA y leé la de ABAJO.';
-  c.innerHTML = `<div class="libro${g === '4' ? ' emo' : ''}">📕 ${libro}</div><p class="frase" style="font-size:17px">${ayuda}</p>
+  c.innerHTML = `<p class="progreso-sala" style="margin:0 0 4px">📕 Título del libro:</p><div class="libro${g === '4' ? ' emo' : ''}">${libro}</div><p class="frase" style="font-size:17px">${ayuda}</p>
     ${g === '6' ? '<div class="giro" style="justify-content:center;margin-bottom:8px"><button type="button" id="gm">◀</button><span>Corrimiento: <b id="ck" style="font-size:24px">0</b></span><button type="button" id="gp">▶</button></div>' : ''}
     <div class="tabla-clave" id="tc"></div>
     <div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:12px"><div class="respuesta" id="resp"></div><div class="teclado" id="tec"></div>
